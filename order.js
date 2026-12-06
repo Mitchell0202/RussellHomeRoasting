@@ -6,7 +6,7 @@
    gets its own roast level in the order drawer.
    ════════════════════════════════════════════════ */
 
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxhDB09P3VYo0R1IPdegYWHsNbUBK-uTA6sd69qra-_XMGHEQY4faE7Ph5krgxreT49/exec";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxsBiLAsa0FhHqmhSTY1Lgu-MB4wkJn4zXbBxYCv9N0S5E23JkiYaEh_T0DasKE95c/exec";
 
 (function () {
   const MAX_BAGS = 20;
