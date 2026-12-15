@@ -1,3 +1,13 @@
+/* Load the site-wide cart (cart.js) next to this file, unless the page already has it */
+(function () {
+  if (window.RHRCart) return;
+  var me = document.currentScript;
+  if (!me || !me.src) return;
+  var s = document.createElement('script');
+  s.src = me.src.replace(/rhr-header\.js(\?.*)?$/, 'cart.js');
+  document.body.appendChild(s);
+})();
+
 /* rhr-header.js — sizes the moka pot to match the title's height.
    Needs the .brand-lockup / .brand-mark rules already in rhr.css. */
 (function () {

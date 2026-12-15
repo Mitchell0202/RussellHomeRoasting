@@ -853,7 +853,7 @@ svg { width: 100%; height: auto; display: block; }
 .origin-card.selected { background: #f0ece4; }
 
 .origin-card.selected::before {
-  content: '✓ Selected';
+  content: '✓ In the bag';
   position: absolute;
   top: 14px;
   left: 14px;
@@ -1119,4 +1119,466 @@ svg { width: 100%; height: auto; display: block; }
 @media (max-width: 560px) {
   .order-fab { padding: 15px 16px; font-size: 0.72rem; }
   .order-drawer { width: 100vw; }
+}
+
+
+/* ════════════════════════════════════════════════
+   CART — icon in header + line items (cart.js)
+   The drawer/overlay/form styles above are reused.
+   ════════════════════════════════════════════════ */
+/* ── Multi-bag ordering ── */
+.card-qty{
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  border: 1px solid var(--fg, #0e0d0b);
+  font-family: Arial, Helvetica, sans-serif;
+}
+.origin-card.selected .card-qty{ display: flex; }
+.card-qty button{
+  background: var(--bg, #f7f5f0);
+  color: var(--fg, #0e0d0b);
+  border: none;
+  width: 44px; height: 38px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  border-radius: 0;
+}
+.card-qty button:hover{ background: var(--fg, #0e0d0b); color: var(--bg, #f7f5f0); }
+.card-qty-count{
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.order-items{ display: flex; flex-direction: column; gap: 12px; }
+.order-bags-hint{
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--muted, #7a7670);
+  margin: -2px 0 4px;
+}
+.order-item{
+  border: 1px solid var(--fg, #0e0d0b);
+  background: var(--bg, #f7f5f0);
+}
+.order-item-head{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--soft, #dedad2);
+}
+.order-item-info{ flex: 1; min-width: 0; }
+.order-item-name{
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 0.95rem;
+  line-height: 1.25;
+}
+.order-item-meta{
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted, #7a7670);
+  margin-top: 3px;
+}
+.order-item-price{
+  flex: none;
+  font-family: "Special Elite", Georgia, serif;
+  font-size: 1rem;
+}
+.order-item-remove{
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px; height: 30px;
+  padding: 0;
+  line-height: 1;
+  font-size: 1.1rem;
+  border: 1px solid var(--fg, #0e0d0b);
+  background: var(--bg, #f7f5f0);
+  color: var(--fg, #0e0d0b);
+  cursor: pointer;
+  border-radius: 0;
+}
+.order-item-remove:hover{ background: var(--fg, #0e0d0b); color: var(--bg, #f7f5f0); }
+.order-item-roast{ padding: 12px 14px 14px; }
+.order-item-roast-label{
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted, #7a7670);
+  margin-bottom: 8px;
+}
+.roast-group{ display: grid; grid-template-columns: repeat(4, 1fr); }
+.roast-opt{
+  border: 1px solid var(--fg, #0e0d0b);
+  margin-left: -1px;
+  background: var(--bg, #f7f5f0);
+  color: var(--fg, #0e0d0b);
+  padding: 10px 2px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 0;
+}
+.roast-opt:first-child{ margin-left: 0; }
+.roast-opt:hover{ background: var(--soft, #dedad2); }
+.roast-opt.active{ background: var(--fg, #0e0d0b); color: var(--bg, #f7f5f0); }
+.roast-opt:focus-visible{ outline: 2px solid var(--fg, #0e0d0b); outline-offset: 2px; position: relative; }
+
+.cart-btn {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  border-radius: 0;
+  cursor: pointer;
+  z-index: 5;
+  transition: opacity 0.15s;
+}
+.cart-btn:hover { opacity: 0.55; }
+.cart-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+.cart-btn-fixed { position: fixed; top: 16px; right: 16px; }
+.cart-btn.bump { animation: cart-bump 0.35s ease; }
+@keyframes cart-bump { 40% { transform: scale(1.12); } }
+
+.cart-count {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fg);
+  color: var(--bg);
+  border: 1px solid var(--bg);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.66rem;
+  line-height: 1;
+}
+.cart-count[hidden],
+.order-form[hidden],
+.cart-empty[hidden],
+.order-bags-hint[hidden] { display: none; }
+
+
+.cart-empty {
+  padding: 28px;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-style: italic;
+  color: var(--muted);
+}
+.cart-empty a { color: var(--fg); }
+.card-qty-inline { display: flex; margin-top: 0; }
+
+
+
+/* ── Coffee card: quantity + Add to bag ── */
+.card-add { margin-top: 16px; }
+.card-add-row { display: flex; align-items: stretch; gap: 8px; }
+.card-add-qty {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--fg, #0e0d0b);
+  font-family: Arial, Helvetica, sans-serif;
+}
+.card-add-qty button {
+  background: var(--bg, #f7f5f0);
+  color: var(--fg, #0e0d0b);
+  border: none;
+  width: 38px;
+  height: 40px;
+  font-size: 1.1rem;
+  cursor: pointer;
+  border-radius: 0;
+}
+.card-add-qty button:hover { background: var(--fg, #0e0d0b); color: var(--bg, #f7f5f0); }
+.card-add-count { min-width: 30px; text-align: center; font-size: 0.85rem; }
+.card-add-btn {
+  flex: 1;
+  border: 1px solid var(--fg, #0e0d0b);
+  background: var(--fg, #0e0d0b);
+  color: var(--bg, #f7f5f0);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 0;
+}
+.card-add-btn:hover { background: var(--bg, #f7f5f0); color: var(--fg, #0e0d0b); }
+.card-add-btn.added { background: var(--soft, #dedad2); color: var(--fg, #0e0d0b); }
+.card-add-note {
+  min-height: 1em;
+  margin-top: 8px;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-style: italic;
+  font-size: 0.8rem;
+  color: var(--muted, #7a7670);
+}
+
+/* Add controls stay hidden until the card is clicked */
+.origin-card { cursor: pointer; }
+.origin-card .card-add { display: none; }
+.origin-card.expanded .card-add { display: block; }
+.origin-card .card-add { cursor: default; }
+/* Cards already in the cart still show their count when collapsed */
+.origin-card.selected:not(.expanded) .card-add { display: block; margin-top: 12px; }
+.origin-card.selected:not(.expanded) .card-add-row { display: none; }
+
+/* ════════════════════════════════════════════════
+   POP-OUT MENU (nav-menu.js)
+   Pages opt in with html.has-menu — the old side bar is hidden.
+   Menu button sits in a bar under the header (left);
+   the panel slides in from the left.
+   ════════════════════════════════════════════════ */
+html.has-menu .side-nav { display: none; }
+html.has-menu .body-grid { grid-template-columns: 1fr; }
+html.has-menu .main-panel,
+html.has-menu .body-grid > .hero { border-right: none; }
+
+.menu-btn {
+  position: absolute;
+  top: 24px;
+  left: 28px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  border-radius: 0;
+  cursor: pointer;
+  z-index: 5;
+  transition: opacity 0.15s;
+}
+.menu-btn:hover { opacity: 0.55; }
+.menu-btn:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+/* Same 24-grid, 22px size and 1.5 stroke as the cart bag icon (see cart.js) */
+.menu-lines line {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transition: transform 0.2s ease;
+}
+.menu-btn:hover .menu-lines line:nth-child(2),
+.menu-btn:focus-visible .menu-lines line:nth-child(2) { transform: scaleX(1.4286); }
+.menu-btn:hover .menu-lines line:nth-child(3),
+.menu-btn:focus-visible .menu-lines line:nth-child(3) { transform: scaleX(2.2222); }
+
+/* overlay + panel */
+.nav-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 13, 11, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 49;
+}
+.nav-overlay.open { opacity: 1; pointer-events: auto; }
+
+.nav-panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(300px, 80vw);
+  background: var(--bg);
+  border-right: 1px solid var(--line);
+  transform: translateX(-100%);
+  transition: transform 0.45s cubic-bezier(0.22, 0.8, 0.2, 1);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  visibility: hidden;
+}
+.nav-panel.open { transform: translateX(0); visibility: visible; }
+
+.nav-close {
+  align-self: flex-end;
+  width: 32px;
+  height: 32px;
+  margin: 20px 20px 12px 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 0;
+}
+.nav-close:hover { background: var(--fg); color: var(--bg); }
+
+.nav-panel-links a {
+  display: block;
+  padding: 18px 28px;
+  border-top: 1px solid var(--soft);
+  color: var(--fg);
+  text-decoration: none;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  /* staggered slide-in from the left */
+  opacity: 0;
+  transform: translateX(-28px);
+  transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.22, 0.8, 0.2, 1), background 0.15s, color 0.15s;
+}
+.nav-panel.open .nav-panel-links a {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: calc(0.1s + var(--i, 0) * 0.06s), calc(0.1s + var(--i, 0) * 0.06s), 0s, 0s;
+}
+.nav-panel-links a:last-child { border-bottom: 1px solid var(--soft); }
+.nav-panel-links a:hover,
+.nav-panel-links a:focus-visible { background: var(--fg); color: var(--bg); outline: none; }
+.nav-panel-links a.current { font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-panel, .nav-overlay, .nav-panel-links a { transition: none !important; }
+}
+
+/* ════════════════════════════════════════════════
+   COMPACT HEADER (phones / tablets, under 1024px)
+   One normal-height row: menu icon | pot + title | cart icon.
+   The title and moka pot shrink with the screen width so they
+   always fit between the two buttons.
+   ════════════════════════════════════════════════ */
+@media (max-width: 1023px) {
+  .content > header {
+    padding: 12px 12px;
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    /* stays pinned to the top while the page scrolls */
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg);
+  }
+  header .brand-lockup {
+    width: 100%;
+    justify-content: center;
+    padding: 0 54px;          /* room for a 40px button + gap on each side */
+    gap: clamp(5px, 1.8vw, 10px);
+  }
+  header .brand {
+    font-size: clamp(0.8rem, 5.0vw, 1.35rem);
+    white-space: nowrap;
+    line-height: 1.1;
+    text-align: center;
+  }
+  header .brand span { font-size: 0.55rem; margin-top: 3px; letter-spacing: 0.14em; }
+  .brand-mark img { max-width: none; max-height: none; }
+
+  .menu-btn,
+  .cart-btn {
+    top: calc(50% - 20px);
+    width: 40px;
+    height: 40px;
+  }
+  .menu-btn { left: 12px; }
+  .cart-btn { right: 12px; }
+}
+
+/* tablets get a larger title than phones */
+@media (min-width: 561px) and (max-width: 1023px) {
+  header .brand { font-size: 1.8rem; }
+}
+
+/* ════════════════════════════════════════════════
+   DESKTOP HEADER (1024px and up)
+   Logo on the left; page links + cart on the right.
+   The menu button is only for the compact header.
+   ════════════════════════════════════════════════ */
+.header-nav { display: none; }
+
+@media (min-width: 1024px) {
+  .content > header { display: flex; align-items: center; }
+  header .brand-lockup { margin-right: auto; }
+  .menu-btn { display: none; }
+
+  .header-nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    order: 1;
+    margin: 0 32px 0 24px;
+  }
+  .header-nav a {
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 6px 0;
+    border-bottom: 1px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+  }
+  .header-nav a:hover,
+  .header-nav a:focus-visible { color: var(--fg); border-bottom-color: var(--fg); outline: none; }
+  .header-nav a.current { color: var(--fg); border-bottom-color: var(--fg); }
+
+  /* cart icon joins the flex row instead of floating in the corner */
+  .cart-btn { position: relative; top: auto; right: auto; order: 2; flex: none; }
+}
+
+/* ── "Shop Coffee" pill button (home page hero) ── */
+.shop-btn {
+  align-self: flex-start;
+  margin-top: 40px;
+  height: 54px;
+  padding: 0 30px 0 34px;
+  border-radius: 999px;        /* fully rounded ends = hot-dog shape */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  white-space: nowrap;
+  text-decoration: none;
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--bg);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.76rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
+}
+.shop-btn:hover,
+.shop-btn:focus-visible {
+  background: transparent;
+  color: var(--bg);
+  transform: scale(1.04);
+  outline: none;
+}
+.shop-btn:hover,
+.shop-btn:focus-visible { box-shadow: 0 0 0 3px rgba(247, 245, 240, 0.5); }
+
+@media (max-width: 560px) {
+  .shop-btn { height: 50px; margin-top: 32px; padding: 0 26px 0 28px; }
 }
