@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Russell Home Roasting — Field Packs</title>
+  <link rel="stylesheet" href="rhr.css" />
+  <link rel="icon" href="favicon.ico" sizes="48x48"/>
+  <link rel="stylesheet" href="rhr-bg-additions.css" />
+  <script>document.documentElement.classList.add('has-menu')</script>
+</head>
+<body>
+
+  <aside class="rail" aria-hidden="true">
+    <div class="rail-dot"></div>
+    <div class="rail-text"> · Estd 2026 · </div>
+    <div class="rail-dot"></div>
+  </aside>
+
+  <main class="page">
+    <div class="content">
+      
+      <header>
+        <div class="brand-lockup">
+          <a class="brand-mark" href="index.html" tabindex="-1" aria-hidden="true">
+            <img src="images/MokaShaded.png" width="917" height="917" alt="" />
+          </a>
+          <h1 class="brand">
+            Russell Home Roasting
+            <span>Coffee</span>
+          </h1>
+        </div>
+      </header>
+
+      <div class="body-grid">
+
+        <div class="main-panel">
+
+          <div class="section-intro">
+            <a href="coffee.html" class="back-link"><svg class="back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4"/><path d="M10 6l-6 6 6 6"/></svg> Coffee</a>
+            <h2>Field<br><em>Packs.</em></h2>
+            <p>Click a pack to choose how many you want and press Add to bag, then open your cart (top right) to order. You can mix Field Packs and Whole Bean in the same order.</p>
+          </div>
+
+          <div class="cards-grid" id="products-grid"></div>
+
+        </div>
+
+        <nav class="side-nav" aria-label="Main navigation">
+          <a href="journal.html">Journal</a>
+          <a href="coffee.html" class="active">Coffee</a>
+          <a href="batch-lookup.html">Batches</a>
+          <!--<a href="order.html">Order</a>-->
+          <a href="about.html">About</a>
+		  <a href="index.html">Home</a>
+        </nav>
+
+      </div>
+
+      <footer>
+        <span>Russell Home Roasting · Appleton, WI</span>
+        <span>built by hand, like the coffee</span>
+      </footer>
+
+    </div>
+  </main>
+
+  <script src="cart.js"></script>
+  <script src="order.js"></script>
+
+  <script>
+    (function () {
+      /* ════════════════════════════════════════════════
+         FIELD PACK PRODUCTS — edit this list.
+         One object per product:
+           id        unique, no spaces (e.g. "field-pack-3")
+           name      shown on the card and in the cart
+           subtitle  optional line under the name
+           price     number, e.g. 9 or 9.5
+           unit      shown after the price, e.g. "pack"
+           meta      optional small text under the name in the cart
+           details   optional rows: [["Label", "Value"], ...]
+         Example (remove the // to use):
+           { id: "field-pack-3", name: "Field Pack", subtitle: "3 single-serve pours",
+             price: 9, unit: "3 pack", meta: "3 single-serve packs",
+             details: [["Origin", "Org. Honduras"], ["Roast", "Medium"]] }
+         ════════════════════════════════════════════════ */
+      var products = [
+      ];
+
+      function esc(s) {
+        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+          return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
+        });
+      }
+
+      var grid = document.getElementById('products-grid');
+      if (!products.length) {
+        grid.innerHTML = '<p class="products-empty">Field Packs are coming soon.</p>';
+        return;
+      }
+
+      grid.innerHTML = products.map(function (p) {
+        var price = parseFloat(p.price) || 0;
+        var shown = Number.isInteger(price) ? price.toFixed(0) : price.toFixed(2);
+        var rows = (p.details || []).map(function (r) {
+          return '<div class="card-row"><div class="card-label">' + esc(r[0]) + '</div><div class="card-value">' + esc(r[1]) + '</div></div>';
+        }).join('');
+        return (
+          '<article class="origin-card" data-type="product" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) +
+            '" data-price="' + price + '" data-meta="' + esc(p.meta || '') + '">' +
+            '<div class="card-head">' +
+              '<div class="card-titles">' +
+                '<div class="card-country">' + esc(p.name) + '</div>' +
+                (p.subtitle ? '<div class="card-city">' + esc(p.subtitle) + '</div>' : '') +
+              '</div>' +
+              '<div class="card-price">$' + shown + (p.unit ? '<span class="card-price-unit">/ ' + esc(p.unit) + '</span>' : '') + '</div>' +
+            '</div>' +
+            (rows ? '<div class="card-divider"></div><div class="card-rows">' + rows + '</div>' : '') +
+          '</article>'
+        );
+      }).join('');
+    })();
+  </script>
+  <script src="nav-menu.js"></script>
+  <script src="rhr-header.js"></script>
+</body>
+</html>

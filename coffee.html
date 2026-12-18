@@ -6,47 +6,6 @@
   <title>Russell Home Roasting — Coffee</title>
   <link rel="stylesheet" href="rhr.css" />
   <link rel="icon" href="favicon.ico" sizes="48x48"/>
-  <link rel="stylesheet" href="rhr-bg-additions.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.css" />
-  <link rel="stylesheet" href="origin-map.css" />
-  <style>
-    .next-roast-box{
-      display: inline-flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 6px;
-      margin: 20px 0 24px;
-      padding: 14px 22px 16px;
-      background: var(--bg, #f7f5f0);
-      border: 1px solid var(--fg, #0e0d0b);
-      outline: 1px solid var(--fg, #0e0d0b);
-      outline-offset: -5px;
-      transform: rotate(-0.6deg);
-    }
-    .next-roast-label{
-      font-family: Arial, Helvetica, sans-serif;
-      font-size: 0.66rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--muted, #7a7670);
-    }
-    .next-roast-date{
-      font-family: "Special Elite", Georgia, serif;
-      font-size: 1.4rem;
-      letter-spacing: 0.01em;
-      color: var(--fg, #0e0d0b);
-    }
-    .next-roast-countdown{
-      font-family: Georgia, "Times New Roman", Times, serif;
-      font-style: italic;
-      font-size: 0.82rem;
-      color: var(--muted, #7a7670);
-    }
-    @media (max-width: 560px){
-      .next-roast-box{ display: flex; }
-    }
-  </style>
   <script>document.documentElement.classList.add('has-menu')</script>
 </head>
 <body>
@@ -80,37 +39,28 @@
             <h2>Where it<br><em>all begins.</em></h2>
             <p>Every cup starts with a place. Responsibly sourced with maximum traceability in mind. Know what you're drinking and learn where it came from . . .</p>
             <br>
-            <p>Roasting usually happens once a week, check the date below. All coffee is roasted to order. Currently providing WHOLE BEAN only. Local pickup/delivery within the Fox Valley (no shipping yet).</p>
-
-            <div class="next-roast-box" id="next-roast-box">
-              <span class="next-roast-label">Next roast day</span>
-              <span class="next-roast-date" id="next-roast-date">—</span>
-              <span class="next-roast-countdown" id="next-roast-countdown"></span>
-            </div>
-
-            <p>Payment information will be sent once your order is ready for pickup/delivery.</p>
-            <br>
-            <p>Choose how many 12 oz bags you want of each coffee and press Add to bag (mix and match origins if you like), then open your cart (top right) to order. You'll choose a roast level for each bag.</p>
-
+            <p>Local pickup/delivery within the Fox Valley (no shipping yet). Payment information will be sent once your order is ready for pickup/delivery.</p>
           </div>
-
-          <div class="origin-map-wrap" id="origins-map-wrap" style="max-width: 640px; margin: 32px 0;">
-            <div class="origin-map-label">Where our coffee grows</div>
-            <div id="origins-map" class="origin-map" role="img" aria-label="Map of coffee farm locations"></div>
-          </div>
-
 
           <!--
             ═══════════════════════════════════════════════
-            ORIGIN CARDS — rendered from the "origins.json"
-            file in the site-data gist. To add, remove, or
-            change what's available, edit that file — no
-            changes needed here.
+            PRODUCT CHOICES — the image is the button, the title
+            sits centered below it. Save your square images as:
+              images/field-packs.jpg   images/whole-bean.jpg
+            (e.g. 800 × 800). Until an image exists, a plain
+            placeholder square shows.
             ═══════════════════════════════════════════════
           -->
-          <div class="cards-grid" id="origins-grid"></div>
-
-          <!-- end .cards-grid -->
+          <div class="choice-grid">
+            <a class="choice-card">
+              <span class="choice-img"><img src="images/field-packs.jpg" alt="" onerror="this.remove()" /></span>
+              <span class="choice-label">Field Packs</span>
+            </a>
+            <a class="choice-card" href="whole-bean.html">
+              <span class="choice-img"><img src="images/whole-bean.jpg" alt="" onerror="this.remove()" /></span>
+              <span class="choice-label">Whole Bean</span>
+            </a>
+          </div>
 
         </div>
 
@@ -133,133 +83,6 @@
     </div>
   </main>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://unpkg.com/leaflet-gesture-handling@1.2.2/dist/leaflet-gesture-handling.min.js"></script>
-  <script src="origin-map.js"></script>
-  <script src="cart.js"></script>
-  <script src="order.js"></script>
-
-  <script>
-    (function () {
-      // Swap in your real gist ID once it's created.
-      // Same gist should contain: next-roast.txt and origins.json
-      var GIST_ID = "483d480b06dbd04810597ddb55db492e";
-
-      var demoDate = "2026-10-08"; // used only if the gist fetch fails
-
-      var demoOrigins = [
-        {
-          country: "Ethiopia", region: "Kayon Mountain",
-          subregion: "Kayon Mountain Farm, Guji", lat: 5.75, lng: 38.95,
-          processing: "Natural", elevation: "1,900 – 2,200 m",
-          cultivar: "Heirloom Ethiopian Varieties",
-          flavor: "Dark fruit, spice, chocolate", price: 15
-        },
-        {
-          country: "Org. Honduras", region: "COMSA",
-          subregion: "Marcala, La Paz", lat: 14.15, lng: -88.04,
-          processing: "Washed", elevation: "1,300 – 1,700 m",
-          cultivar: "Bourbon, Catuai, Caturra, Lempira, Ihcafe 90, Pacas, and Typica",
-          flavor: "Chocolate, floral, nutty", price: 12
-        },
-        {
-          country: "Decaf Org. Honduras", region: "COMSA",
-          subregion: "Marcala, La Paz", lat: 14.15, lng: -88.04,
-          processing: "Mountain Water Decaf Process", elevation: "1,300 – 1,700 m",
-          cultivar: "Bourbon, Catuai, Caturra, Ihcafe-90, Lempira, and Parainema",
-          flavor: "Red fruit, maple, cocoa", price: 14
-        },
-        {
-          country: "Nicaragua", region: "Selva Negra",
-          subregion: "Matagalpa", lat: 12.99, lng: -85.93,
-          processing: "Washed", elevation: "1,200 m",
-          cultivar: "Bourbon and Typica strains",
-          flavor: "Citrus, floral, malty tones", price: 12
-        }
-      ];
-
-      /* ── Next roast date ── */
-      function renderDate(dateStr) {
-        var d = new Date(dateStr + "T00:00:00");
-        var dateEl = document.getElementById('next-roast-date');
-        var countdownEl = document.getElementById('next-roast-countdown');
-
-        dateEl.textContent = d.toLocaleDateString(undefined, {
-          weekday: 'long', month: 'long', day: 'numeric'
-        });
-
-        var days = Math.ceil((d - new Date().setHours(0,0,0,0)) / 86400000);
-        countdownEl.textContent =
-          days > 1 ? '(' + days + ' days away)' :
-          days === 1 ? '(tomorrow)' :
-          days === 0 ? '(today)' : '';
-      }
-
-      /* ── Origin cards — same markup/classes order.js and rhr.css expect ── */
-      function escapeHtml(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-          return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
-        });
-      }
-
-      function renderOrigins(origins) {
-        var grid = document.getElementById('origins-grid');
-        if (!grid) return;
-
-        grid.innerHTML = origins.map(function (o) {
-          var price = parseFloat(o.price) || 0;
-          var priceDisplay = Number.isInteger(price) ? price.toFixed(0) : price.toFixed(2);
-
-          return (
-            '<article class="origin-card" data-price="' + price + '">' +
-              '<div class="card-head">' +
-                '<div class="card-titles">' +
-                  '<div class="card-country">' + escapeHtml(o.country) + '</div>' +
-                  '<div class="card-city">' + escapeHtml(o.region) + '</div>' +
-                '</div>' +
-                '<div class="card-price">$' + priceDisplay + '<span class="card-price-unit">/ 12oz</span></div>' +
-              '</div>' +
-              '<div class="card-divider"></div>' +
-              '<div class="card-rows">' +
-                '<div class="card-row"><div class="card-label">Region</div><div class="card-value">' + escapeHtml(o.subregion) + '</div></div>' +
-                '<div class="card-row"><div class="card-label">Processing</div><div class="card-value">' + escapeHtml(o.processing) + '</div></div>' +
-                '<div class="card-row"><div class="card-label">Elevation</div><div class="card-value">' + escapeHtml(o.elevation) + '</div></div>' +
-                '<div class="card-row"><div class="card-label">Cultivar</div><div class="card-value">' + escapeHtml(o.cultivar) + '</div></div>' +
-                '<div class="card-row flavor"><div class="card-label">Flavor Notes</div><div class="card-value">' + escapeHtml(o.flavor) + '</div></div>' +
-              '</div>' +
-            '</article>'
-          );
-        }).join('');
-      }
-
-      /* ── Origins map — same list as the cards (code in origin-map.js) ── */
-      var originsMap = null;
-      function renderMap(origins) {
-        var wrap = document.getElementById('origins-map-wrap');
-        if (originsMap) { originsMap.remove(); originsMap = null; }
-        originsMap = OriginMap.render(document.getElementById('origins-map'), origins);
-        if (wrap) wrap.style.display = originsMap ? '' : 'none';   // hide if no coordinates
-      }
-
-      /* ── One fetch, both features ── */
-      fetch('https://api.github.com/gists/' + GIST_ID)
-        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-        .then(function (gist) {
-          var dateFile = gist.files['next-roast.txt'];
-          renderDate(dateFile ? dateFile.content.trim() : demoDate);
-
-          var originsFile = gist.files['origins.json'];
-          var origins = originsFile ? JSON.parse(originsFile.content) : demoOrigins;
-          renderOrigins(origins);
-          renderMap(origins);
-        })
-        .catch(function () {
-          renderDate(demoDate);
-          renderOrigins(demoOrigins);
-          renderMap(demoOrigins);
-        });
-    })();
-  </script>
   <script src="nav-menu.js"></script>
   <script src="rhr-header.js"></script>
 </body>

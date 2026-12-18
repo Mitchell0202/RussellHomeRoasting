@@ -207,6 +207,7 @@
     var empty = cart.length === 0;
     el["order-form"].hidden = empty;
     el["cart-empty"].hidden = !empty;
+    if (empty) showEmpty(EMPTY_HTML);   // also when the last item is removed with the drawer open
     el["cart-sub"].textContent = empty ? "Nothing here yet" : plural(units(), "item") + " · review & order";
     el["order-price-value"].textContent = money(total());
     el["order-bags-hint"].hidden = !cart.some(function (i) { return i.type === "bean"; });

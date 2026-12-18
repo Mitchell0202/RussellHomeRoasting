@@ -1582,3 +1582,91 @@ html.has-menu .body-grid > .hero { border-right: none; }
 @media (max-width: 560px) {
   .shop-btn { height: 50px; margin-top: 32px; padding: 0 26px 0 28px; }
 }
+
+/* ════════════════════════════════════════════════
+   COFFEE CHOOSER (coffee.html) — square image buttons,
+   title centered below each image
+   ════════════════════════════════════════════════ */
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  max-width: 560px;
+  margin: 36px 0 8px;
+}
+.choice-card {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  color: var(--fg);
+}
+.choice-img {
+  display: block;
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;              /* slightly rounded corners */
+  overflow: hidden;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.choice-img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.choice-card:hover .choice-img,
+.choice-card:focus-visible .choice-img {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px rgba(14, 13, 11, 0.16);
+}
+.choice-card:focus-visible { outline: none; }
+.choice-card:focus-visible .choice-img { outline: 2px solid var(--fg); outline-offset: 3px; }
+.choice-label {
+  display: block;
+  margin-top: 14px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+@media (max-width: 560px) {
+  .choice-grid { gap: 14px; }
+  .choice-label { font-size: 0.7rem; letter-spacing: 0.12em; }
+}
+
+.products-empty {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* "← Coffee" back link used on the ordering pages (journal articles define the same inline) */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--muted);
+  text-decoration: none;
+  margin-bottom: 28px;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+.back-link:hover { color: var(--fg); border-bottom-color: var(--fg); }
+/* Arrow is an SVG so it can be sized and centered with the text */
+.back-link { gap: 8px; }
+.back-link .back-arrow {
+  width: 1.7em;
+  height: 1.7em;
+  flex: none;
+  transition: transform 0.2s;
+}
+.back-link:hover .back-arrow,
+.back-link:focus-visible .back-arrow { transform: translateX(-3px); }
