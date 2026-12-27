@@ -7,6 +7,18 @@
   <link rel="stylesheet" href="rhr.css" />
   <link rel="icon" href="favicon.ico" sizes="48x48"/>
   <link rel="stylesheet" href="rhr-bg-additions.css" />
+  <style>
+    .pack-card, .origin-card.pack-card{ cursor: default; }
+    /* photo on top, then name, stock and price */
+    .pack-card .card-head{ display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+    .pack-photo{ display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; border: 1px solid var(--fg, #0e0d0b); box-sizing: border-box; }
+    .pack-card .card-titles{ min-width: 0; overflow-wrap: break-word; }
+    .pack-card .card-price{ align-self: flex-start; text-align: left; }
+    .pack-card .card-add-row{ flex-wrap: wrap; }
+    .pack-card .card-add-qty button{ min-width: 44px; min-height: 44px; }
+    .pack-card .card-add-btn{ flex: 1 1 140px; min-height: 44px; }
+    .pack-card .card-add-btn:disabled{ opacity: 0.45; cursor: default; }
+  </style>
   <script>document.documentElement.classList.add('has-menu')</script>
 </head>
 <body>
@@ -38,11 +50,12 @@
 
           <div class="section-intro">
             <a href="coffee.html" class="back-link"><svg class="back-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4"/><path d="M10 6l-6 6 6 6"/></svg> Coffee</a>
-            <h2>Field<br><em>Packs.</em></h2>
-            <p>Click a pack to choose how many you want and press Add to bag, then open your cart (top right) to order. You can mix Field Packs and Whole Bean in the same order.</p>
+            <h2>Field Packs</h2>
+            <p>Each field pack contains 8 single-serve packets. Add a pack to your bag, then open your cart (top right) to order. Quantities are limited to what's in stock.</p>
+            <p id="pack-status" role="status">Checking stock…</p>
           </div>
 
-          <div class="cards-grid" id="products-grid"></div>
+          <div class="cards-grid" id="pack-grid"></div>
 
         </div>
 
@@ -66,60 +79,85 @@
   </main>
 
   <script src="cart.js"></script>
-  <script src="order.js"></script>
 
   <script>
     (function () {
-      /* ════════════════════════════════════════════════
-         FIELD PACK PRODUCTS — edit this list.
-         One object per product:
-           id        unique, no spaces (e.g. "field-pack-3")
-           name      shown on the card and in the cart
-           subtitle  optional line under the name
-           price     number, e.g. 9 or 9.5
-           unit      shown after the price, e.g. "pack"
-           meta      optional small text under the name in the cart
-           details   optional rows: [["Label", "Value"], ...]
-         Example (remove the // to use):
-           { id: "field-pack-3", name: "Field Pack", subtitle: "3 single-serve pours",
-             price: 9, unit: "3 pack", meta: "3 single-serve packs",
-             details: [["Origin", "Org. Honduras"], ["Roast", "Medium"]] }
-         ════════════════════════════════════════════════ */
-      var products = [
-      ];
+      var grid = document.getElementById('pack-grid');
+      var status = document.getElementById('pack-status');
+      var packs = [], wanted = {};
+      var PHOTO = 'images/field-packs.jpg';   // used when a pack has no photo of its own
 
       function esc(s) {
-        return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return String(s).replace(/[&<>"']/g, function (c) {
           return { '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c];
         });
       }
+      function id(p) { return 'pack:' + p.origin; }
+      function left(p) { return Math.max(0, p.available - RHRCart.countFor(id(p))); }
 
-      var grid = document.getElementById('products-grid');
-      if (!products.length) {
-        grid.innerHTML = '<p class="products-empty">Field Packs are coming soon.</p>';
-        return;
+      function render() {
+        grid.innerHTML = packs.map(function (p, n) {
+          var remaining = left(p), inCart = RHRCart.countFor(id(p));
+          var q = Math.max(1, Math.min(wanted[n] || 1, remaining));
+          wanted[n] = q;
+          var stockText = !p.available ? 'Sold out' : p.available + ' in stock' + (inCart ? ', ' + inCart + ' in your cart' : '');
+          var off = remaining ? '' : ' disabled';
+          return '<article class="origin-card pack-card expanded" data-n="' + n + '">' +
+            '<div class="card-head">' +
+              '<img class="pack-photo" src="' + esc(p.photo || PHOTO) + '" alt="' + esc(p.origin) + ' field pack" onerror="this.onerror=null;this.src=\'' + PHOTO + '\'">' +
+              '<div class="card-titles"><div class="card-country">' + esc(p.origin) + '</div><div class="card-city">8 single-serve packets</div><div class="card-city">' + stockText + '</div></div>' +
+              '<div class="card-price">$' + p.price.toFixed(2) + '<span class="card-price-unit">/ pack</span></div>' +
+            '</div>' +
+            (p.roast ? '<div class="card-rows"><div class="card-row"><div class="card-label">Roast Level</div><div class="card-value">' + esc(p.roast) + '</div></div></div>' : '') +
+            '<div class="card-add"><div class="card-add-row">' +
+              '<div class="card-add-qty"><button type="button" data-step="-1" aria-label="One fewer"' + off + '>−</button>' +
+              '<span class="card-add-count">' + q + '</span>' +
+              '<button type="button" data-step="1" aria-label="One more"' + off + '>+</button></div>' +
+              '<button type="button" class="card-add-btn"' + off + '>' + (remaining ? 'Add to bag' : p.available ? 'All in your cart' : 'Sold out') + '</button>' +
+            '</div></div></article>';
+        }).join('');
       }
 
-      grid.innerHTML = products.map(function (p) {
-        var price = parseFloat(p.price) || 0;
-        var shown = Number.isInteger(price) ? price.toFixed(0) : price.toFixed(2);
-        var rows = (p.details || []).map(function (r) {
-          return '<div class="card-row"><div class="card-label">' + esc(r[0]) + '</div><div class="card-value">' + esc(r[1]) + '</div></div>';
-        }).join('');
-        return (
-          '<article class="origin-card" data-type="product" data-id="' + esc(p.id) + '" data-name="' + esc(p.name) +
-            '" data-price="' + price + '" data-meta="' + esc(p.meta || '') + '">' +
-            '<div class="card-head">' +
-              '<div class="card-titles">' +
-                '<div class="card-country">' + esc(p.name) + '</div>' +
-                (p.subtitle ? '<div class="card-city">' + esc(p.subtitle) + '</div>' : '') +
-              '</div>' +
-              '<div class="card-price">$' + shown + (p.unit ? '<span class="card-price-unit">/ ' + esc(p.unit) + '</span>' : '') + '</div>' +
-            '</div>' +
-            (rows ? '<div class="card-divider"></div><div class="card-rows">' + rows + '</div>' : '') +
-          '</article>'
-        );
-      }).join('');
+      grid.addEventListener('click', function (e) {
+        var btn = e.target.closest('button'); if (!btn) return;
+        var n = +btn.closest('article').dataset.n, p = packs[n];
+        if (btn.dataset.step) {
+          wanted[n] = Math.max(1, Math.min(left(p), wanted[n] + +btn.dataset.step));
+          return render();
+        }
+        for (var k = wanted[n]; k > 0; k--) {
+          if (!RHRCart.add({ type: 'pack', id: id(p), name: p.origin + ' Field Pack', price: p.price, meta: '8 single-serve packets', level: p.roast, max: p.available })) {
+            status.textContent = 'Could not add more. Check your cart: orders are limited to 20 items.';
+            break;
+          }
+        }
+        wanted[n] = 1; render();
+      });
+
+      function fail() { packs = []; render(); status.textContent = "Couldn't load stock. Refresh to try again."; }
+
+      function load() {
+        var cb = 'rhrPacks_' + Date.now(), s = document.createElement('script');
+        var timer = setTimeout(function () { done(); fail(); }, 15000);
+        function done() { clearTimeout(timer); window[cb] = function () {}; s.remove(); }
+        window[cb] = function (res) {
+          done();
+          if (!res || !res.ok) return fail();
+          packs = res.packs;
+          var stock = {}, levels = {};
+          packs.forEach(function (p) { stock[id(p)] = p.available; levels[id(p)] = p.roast; });
+          status.textContent = '';
+          RHRCart.setStock(stock, levels);   // fires rhr-cart-change, which renders
+        };
+        s.onerror = function () { done(); fail(); };
+        s.src = RHRCart.scriptUrl + '?action=fieldpacks&callback=' + cb;
+        document.body.appendChild(s);
+      }
+
+      document.addEventListener('rhr-cart-change', render);
+      document.addEventListener('rhr-order-done', load);
+      window.addEventListener('load', load);
+      window.addEventListener('pageshow', function (e) { if (e.persisted) load(); });
     })();
   </script>
   <script src="nav-menu.js"></script>

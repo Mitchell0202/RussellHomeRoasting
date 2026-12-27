@@ -54,7 +54,9 @@
       }).map(function (i) {
         var bean = i.type === "bean";
         return {
-          type: bean ? "bean" : "product",
+          type: bean ? "bean" : i.type === "pack" ? "pack" : "product",
+          max: i.type === "pack" ? +i.max || 0 : undefined,
+          level: i.type === "pack" ? i.level || "" : undefined,   // fixed roast, from the sheet
           id: i.id, name: i.name, price: +i.price, meta: i.meta || "",
           roast: ROASTS.indexOf(i.roast) > -1 ? i.roast : DEFAULT_ROAST,
           qty: bean ? 1 : Math.max(1, Math.min(MAX_UNITS, parseInt(i.qty, 10) || 1))
@@ -70,7 +72,7 @@
   function add(item) {
     if (!item || !item.name) return false;
     if (units() >= MAX_UNITS) { flashStatus("Cart limit is " + MAX_UNITS + " items per order."); return false; }
-    var type = item.type === "bean" ? "bean" : "product";
+    var type = item.type === "bean" ? "bean" : item.type === "pack" ? "pack" : "product";
     var entry = {
       type: type, id: String(item.id || item.name), name: String(item.name),
       price: parseFloat(item.price) || 0, meta: item.meta || "", roast: DEFAULT_ROAST, qty: 1
@@ -81,7 +83,13 @@
       cart.forEach(function (i, n) { if (i.type === "bean" && i.id === entry.id) idx = n; });
       if (idx === -1) cart.push(entry); else cart.splice(idx + 1, 0, entry);
     } else {
-      var ex = cart.filter(function (i) { return i.type === "product" && i.id === entry.id; })[0];
+      var ex = cart.filter(function (i) { return i.type === type && i.id === entry.id; })[0];
+      if (type === "pack") {
+        entry.max = +item.max || 0;
+        entry.level = item.level || "";
+        if ((ex ? ex.qty : 0) >= entry.max) { flashStatus("No more of that pack in stock."); return false; }
+        if (ex) { ex.max = entry.max; ex.level = entry.level; }
+      }
       if (ex) ex.qty++; else cart.push(entry);
     }
     changed(true);
@@ -102,6 +110,7 @@
     var it = cart[index];
     if (!it) return;
     if (delta > 0 && units() >= MAX_UNITS) { flashStatus("Cart limit is " + MAX_UNITS + " items per order."); return; }
+    if (delta > 0 && it.type === "pack" && it.qty >= it.max) { flashStatus("That's all we have in stock."); return; }
     it.qty += delta;
     if (it.qty < 1) cart.splice(index, 1);
     changed();
@@ -110,6 +119,18 @@
     return cart.reduce(function (s, i) { return s + (i.id === id ? i.qty : 0); }, 0);
   }
   function clear() { cart = []; changed(); }
+
+  // Trim packs in the cart to the latest stock: { "pack:Origin": available }
+  function setStock(stock, levels) {
+    cart = cart.filter(function (i) {
+      if (i.type !== "pack") return true;
+      i.max = stock[i.id] || 0;
+      if (levels) i.level = levels[i.id] || "";
+      i.qty = Math.min(i.qty, i.max);
+      return i.qty > 0;
+    });
+    changed();
+  }
 
   function changed(animate) {
     save();
@@ -235,13 +256,13 @@
         '<div class="order-item" data-index="' + i + '">' +
           '<div class="order-item-head"><div class="order-item-info">' +
             '<div class="order-item-name">' + esc(item.name) + "</div>" +
-            (item.meta ? '<div class="order-item-meta">' + esc(item.meta) + "</div>" : "") + "</div>" +
+            (item.meta || item.level ? '<div class="order-item-meta">' + esc(item.level ? item.level + " roast · " + item.meta : item.meta) + "</div>" : "") + "</div>" +
             '<span class="order-item-price">' + money(item.price * item.qty) + "</span>" +
             '<button type="button" class="order-item-remove" aria-label="Remove ' + esc(item.name) + '">×</button>' +
           "</div>" +
           '<div class="order-item-roast"><div class="card-qty card-qty-inline">' +
             '<button type="button" data-qty="-1" aria-label="One fewer">−</button>' +
-            '<span class="card-qty-count">' + item.qty + " × " + money(item.price) + "</span>" +
+            '<span class="card-qty-count">' + item.qty + (item.type === "pack" ? "" : " × " + money(item.price)) + "</span>" +
             '<button type="button" data-qty="1" aria-label="One more">+</button></div></div>' +
         "</div>"
       );
@@ -355,7 +376,7 @@
         return x.type === item.type && x.coffee === item.name && (item.type !== "bean" || x.roast === item.roast);
       })[0];
       if (g) g.count += item.qty;
-      else groups.push({ type: item.type, coffee: item.name, roast: item.type === "bean" ? item.roast : "", price: item.price, count: item.qty });
+      else groups.push({ id: item.id, type: item.type, coffee: item.name, roast: item.type === "bean" ? item.roast : item.level || "", price: item.price, count: item.qty });
     });
     return groups;
   }
@@ -403,7 +424,9 @@
 
     var beans = cart.filter(function (i) { return i.type === "bean"; });
     var others = cart.filter(function (i) { return i.type !== "bean"; });
-    var roasts = Array.from(new Set(beans.map(function (i) { return i.roast; })));
+    var roasts = Array.from(new Set(cart.map(function (i) {
+      return i.type === "bean" ? i.roast : i.level;
+    }).filter(Boolean)));
 
     var payload = new URLSearchParams({
       timestamp: new Date().toISOString(),
@@ -412,7 +435,7 @@
       customerEmail: email,
       contactPreference: contactPref,
       customerPhone: phone,
-      roastLevel: !beans.length ? "N/A" : roasts.length === 1 ? roasts[0] : "Mixed (see coffee)",
+      roastLevel: !roasts.length ? "N/A" : roasts.length === 1 ? roasts[0] : "Mixed (see coffee)",
       bagSize: beans.length && others.length ? "Mixed" : beans.length ? "12oz" : "N/A",
       quantity: String(units()),
       price: total().toFixed(2),
@@ -423,6 +446,7 @@
     sendOrderJSONP(payload).then(function (res) {
       btn.disabled = false;
       btn.textContent = "Order Now";
+      document.dispatchEvent(new CustomEvent("rhr-order-done"));   // pages refresh stock
       if (!res || res.ok !== true) {
         return showStatus("Your order didn't go through: " + (res && res.error ? res.error : "please try again."), "error");
       }
@@ -450,7 +474,8 @@
 
   /* ── public API ── */
   window.RHRCart = {
-    add: add, removeOne: removeOne, countFor: countFor, clear: clear,
+    scriptUrl: SCRIPT_URL,
+    add: add, removeOne: removeOne, countFor: countFor, clear: clear, setStock: setStock,
     open: function () { openDrawer(); }, close: closeDrawer,
     items: function () { return cart.slice(); }, units: units, total: total
   };
